@@ -30,6 +30,13 @@ for name in ["Nl.Torque.Backend.runtimeconfig.json",
     runtime = json.loads((payload / name).read_text())["runtimeOptions"]
     if not runtime.get("includedFrameworks"):
         raise SystemExit(f"Not a self-contained publish: {name}")
+# Reject a publish containing stale frontend files, even when file timestamps differ.
+web_source = Path(__file__).resolve().parents[3] / "web"
+for source in web_source.iterdir():
+    if source.suffix in {".js", ".css"} or source.name in {"index.html", "company-logo.ico"}:
+        target = payload / "web" / source.name
+        if not target.is_file() or target.read_bytes() != source.read_bytes():
+            raise SystemExit(f"Stale publish frontend: {source.name}; publish again before packaging")
 output.parent.mkdir(parents=True, exist_ok=True)
 if output.exists():
     raise SystemExit(f"Output already exists: {output}")
@@ -42,6 +49,8 @@ with tempfile.TemporaryDirectory(prefix="nl-torque-installer-") as temp:
     removal = Path(temp) / "remove-files.nsh"
     lines = []
     for path in files:
+        if path.relative_to(payload).parts[0].lower() == "data":
+            continue  # User data and seeded images survive uninstall.
         name = str(path.relative_to(payload)).replace("/", "\\")
         if any(c in name for c in ['"', '$']):
             raise SystemExit(f"Unsupported installer path: {name}")
@@ -50,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix="nl-torque-installer-") as temp:
     for directory in list(directories):
         directories.update(p for p in directory.parents if p != payload and payload in p.parents)
     for directory in sorted(directories, key=lambda p: len(p.parts), reverse=True):
-        if directory != payload:
+        if directory != payload and directory.relative_to(payload).parts[0].lower() != "data":
             name = str(directory.relative_to(payload)).replace("/", "\\")
             lines.append(f'RMDir "$INSTDIR\\{name}"')
     removal.write_text("\n".join(lines), encoding="utf-8")

@@ -326,7 +326,7 @@ internal static class CatalogMigration
                 }
                 try { new ToolStore(invalidDirectory, () => { }).Initialize(); return false; }
                 catch (InvalidDataException) { }
-                if (Directory.Exists(Path.Combine(invalidDirectory, "store-v2"))) return false;
+                if (Directory.Exists(Path.Combine(invalidDirectory, "settings"))) return false;
             }
             return true;
         }

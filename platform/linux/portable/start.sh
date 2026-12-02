@@ -12,9 +12,11 @@ state_root=${NL_V3_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/NL/TorqueV3}
 mkdir -p "$state_root"
 state_root=$(cd -- "$state_root" && pwd)
 export NL_V3_DATA_DIR=${NL_V3_DATA_DIR:-$state_root/data}
-export NL_V3_USERS_DIR=${NL_V3_USERS_DIR:-$state_root/accounts}
+export NL_V4_LEGACY_USERS_DIR=${NL_V3_USERS_DIR:-$state_root/accounts}
+export NL_V3_USERS_DIR=$NL_V3_DATA_DIR/accounts
 export NL_V3_ROOT=${NL_V3_ROOT:-$state_root}
-export NL_V3_UPLOADS_DIR=${NL_V3_UPLOADS_DIR:-$state_root/tool-uploads}
+export NL_V4_LEGACY_UPLOADS_DIR=${NL_V3_UPLOADS_DIR:-$state_root/tool-uploads}
+export NL_V3_UPLOADS_DIR=$NL_V3_DATA_DIR/uploads
 export NL_V3_BROWSER_PROFILE=${NL_V3_BROWSER_PROFILE:-$state_root/browser}
 printf '界面预览：http://127.0.0.1:18766/\n本机数据目录：%s\n设备未启用，不产生测量记录。\n' "$state_root"
 cd -- "$bundle_dir/app"

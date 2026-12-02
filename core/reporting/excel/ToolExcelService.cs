@@ -35,8 +35,8 @@ public static class ToolExcelService
     private const string TorqueToleranceHeader = "扭矩上下限比例（±%）";
     private const string AngleTargetHeader = "目标角度";
     private const string AngleToleranceHeader = "角度上下限比例（±%）";
-    public static readonly string[] Headers = ["产线", "参与日常点检", "工具名称", "工具序列号", "工具类型", "目标扭矩", "测量模式", "关联传感器", "创建时间",
-        TorqueToleranceHeader, AngleTargetHeader, AngleToleranceHeader];
+    public static readonly string[] Headers = ["序号", "产线", "参与日常点检", "工具名称", "工具序列号", "工具类型", "目标扭矩", TorqueToleranceHeader,
+        "测量模式", AngleTargetHeader, AngleToleranceHeader, "关联传感器", "创建时间"];
     private static readonly string[] RequiredImportHeaders = ["工具名称","序列号","工具类型","目标扭矩","传感器类型/通道"];
 
     public static void CreateTemplate(string path, ToolStore store) => Export(path, [], store);
@@ -51,26 +51,21 @@ public static class ToolExcelService
         var row = 2;
         foreach (var tool in records)
         {
-            var col = 1;
-            sheet.Cell(row, col++).Value = tool.ProductionLine;
-            sheet.Cell(row, col++).Value = tool.InspectionEnabled ? "是" : "否";
-            sheet.Cell(row, col++).Value = tool.Name;
-            sheet.Cell(row, col++).Value = tool.SerialNumber;
-            sheet.Cell(row, col++).Value = tool.Type;
-            var target = sheet.Cell(row, col++);
-            target.Value = TorqueUnits.Display(tool.Target);
-            target.Style.NumberFormat.Format = "0.0\" " + TorqueUnits.Symbol + "\"";
-            sheet.Cell(row, col++).Value = tool.TestMode;
-            sheet.Cell(row, col++).Value = TorqueUnits.AssociatedSensor(tool.Sensor, sensors);
-            var created = sheet.Cell(row, col++);
-            created.Value = tool.CreatedAt;
-            created.Style.NumberFormat.Format = "yyyy-mm-dd hh:mm:ss";
-            var torqueTolerance = sheet.Cell(row, col++);
-            if (tool.TorqueTolerancePercent is double torquePercent) torqueTolerance.Value = torquePercent;
-            var angleTarget = sheet.Cell(row, col++);
-            if (tool.AngleTargetDegrees is double degrees) angleTarget.Value = degrees;
-            else angleTarget.Value = "---";
-            if (tool.AngleTolerancePercent is double anglePercent) sheet.Cell(row, col).Value = anglePercent;
+            sheet.Cell(row, 1).Value = row - 1;
+            sheet.Cell(row, 2).Value = tool.ProductionLine;
+            sheet.Cell(row, 3).Value = tool.InspectionEnabled ? "是" : "否";
+            sheet.Cell(row, 4).Value = tool.Name;
+            sheet.Cell(row, 5).Value = tool.SerialNumber;
+            sheet.Cell(row, 6).Value = tool.Type;
+            sheet.Cell(row, 7).Value = TorqueUnits.Display(tool.Target);
+            sheet.Cell(row, 7).Style.NumberFormat.Format = "0.0\" " + TorqueUnits.Symbol + "\"";
+            if (tool.TorqueTolerancePercent is double torquePercent) sheet.Cell(row, 8).Value = torquePercent;
+            sheet.Cell(row, 9).Value = tool.TestMode;
+            if (tool.AngleTargetDegrees is double degrees) sheet.Cell(row, 10).Value = degrees;
+            if (tool.AngleTolerancePercent is double anglePercent) sheet.Cell(row, 11).Value = anglePercent;
+            sheet.Cell(row, 12).Value = TorqueUnits.AssociatedSensor(tool.Sensor, sensors);
+            sheet.Cell(row, 13).Value = tool.CreatedAt;
+            sheet.Cell(row, 13).Style.DateFormat.Format = "yyyy-mm-dd hh:mm:ss";
             row++;
         }
         var options = book.AddWorksheet("选项");

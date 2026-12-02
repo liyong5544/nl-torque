@@ -96,8 +96,8 @@ internal static class WorkflowServicesChecks
             using (var book = new XLWorkbook(new MemoryStream(history.ExportSelected(ids))))
             {
                 var sheet = book.Worksheet("普通测试");
-                Check(Enumerable.Range(1, 12).Select(i => sheet.Cell(1, i).GetString()).SequenceEqual(TorqueResultTableWorkflow.Headers) &&
-                    sheet.Cell(2, 4).GetString() == "A线", "产品导出包含规定的12列及产线");
+                Check(Enumerable.Range(1, 15).Select(i => sheet.Cell(1, i).GetString()).SequenceEqual(TorqueResultTableWorkflow.Headers) &&
+                    sheet.Cell(2, 2).GetString() == "A线", "产品导出包含规定的15列及产线");
             }
             Throws<InvalidOperationException>(() => new StorageSettingsWorkflow(null!, () => true, () => throw new Exception("unexpected archive request"))
                 .Save(new() { Directory = Path.Combine(root, "blocked") }, () => { }));
@@ -164,18 +164,18 @@ internal static class WorkflowServicesChecks
                 Check(Convert.ToInt32(command.ExecuteScalar()) == 0, "查询旧点检库不迁移");
             }
             using (var book = new XLWorkbook(new MemoryStream(results.ExportDay(BeijingClock.Today))))
-                Check(Enumerable.Range(1, 12).Select(i => book.Worksheet(1).Cell(1, i).GetString()).SequenceEqual(InspectionExcelService.Headers), "每日点检导出为规定的12列及三个测量值");
+                Check(Enumerable.Range(1, 17).Select(i => book.Worksheet(1).Cell(1, i).GetString()).SequenceEqual(InspectionExcelService.Headers), "每日点检导出为规定的17列及三个测量值");
             using (var data = JsonDocument.Parse(JsonSerializer.Serialize(results.LineProgress(BeijingClock.Today))))
                 Check(data.RootElement.GetProperty("completed").GetInt32() == 1, "产线完成数由 workflows 按当天结果计算");
             using (var book = new XLWorkbook(new MemoryStream(results.ExportLine(BeijingClock.Today))))
-                Check(book.Worksheet(1).Cell(2, 10).GetString() == "合格", "产线点检表由数据库结果和工具档案组装");
+                Check(book.Worksheet(1).Cell(2, 12).GetString() == "合格", "产线点检表由数据库结果和工具档案组装");
             var dayFilter = new InspectionDayTableRequest { Date = BeijingClock.Today.ToString("yyyy-MM-dd"), Search = "INSPECT-1" };
             var dayTable = results.DayTable(dayFilter);
-            Check(dayTable.Rows.Length == 1 && dayTable.Rows[0].Completed && dayTable.Rows[0].Cells.Length == 13 &&
+            Check(dayTable.Rows.Length == 1 && dayTable.Rows[0].Completed && dayTable.Rows[0].Cells.Length == 17 &&
                 dayTable.Summary.Contains("实际点检数量：1"), "点检数据表的工具、日结果和筛选后统计均由业务组装");
             using (var book = new XLWorkbook(new MemoryStream(results.ExportTable(dayFilter))))
-                Check(book.Worksheet(1).Cell(2, 3).GetString() == "INSPECT-1" && book.Worksheet(1).Cell(2, 10).GetString() == "合格", "点检表导出读取数据库，不接收网页单元格和统计文本");
-            dayFilter.ColumnFilters[9] = ["未点检"];
+                Check(book.Worksheet(1).Cell(2, 5).GetString() == "INSPECT-1" && book.Worksheet(1).Cell(2, 12).GetString() == "合格", "点检表导出读取数据库，不接收网页单元格和统计文本");
+            dayFilter.ColumnFilters[11] = ["未点检"];
             Check(results.DayTable(dayFilter).Rows.Length == 0, "点检列筛选规则在业务层执行");
             dayFilter.ColumnFilters.Clear();
             new InspectionResultStore(path).SaveCompleted(inspectionTool, [99, 100, 101], new DateTimeOffset(BeijingClock.Today.AddHours(9), BeijingClock.Offset));
@@ -190,7 +190,7 @@ internal static class WorkflowServicesChecks
             int permissions = 0;
             Throws<UnauthorizedAccessException>(() => new ToolTypeConfigurationWorkflow(path).Apply(new() { Action = "image", OldName = "数显扳手",
                 Image = Convert.ToBase64String(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) }, () => { if (++permissions > 1) throw new UnauthorizedAccessException(); }));
-            Check(Directory.GetFiles(Path.Combine(ToolStore.StorageDirectory(path), "tool-images")).Length == 0, "图片关联保存失败时清理本次上传");
+            Check(Directory.GetFiles(Path.Combine(ToolStore.StorageDirectory(path), "images")).Length == 0, "图片关联保存失败时清理本次上传");
             var scanner = new ScannerWorkflow(null, path, "", true, "", "");
             using (var data = JsonDocument.Parse(JsonSerializer.Serialize(scanner.ResolveTool("prod-1", "test"))))
                 Check(data.RootElement.GetProperty("id").GetInt64() == tool.Id, "扫码按序列号交给业务匹配工具");

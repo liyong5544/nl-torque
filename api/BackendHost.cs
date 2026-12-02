@@ -17,14 +17,9 @@ public static async Task RunAsync(IPlatformServices platform, Action? onReady = 
 {
 // Windows keeps a diagnostic session first; sampling begins only after an explicit OP request.
 
+var storePath = PortableData.Initialize();
 var reportWriter = platform.CreateReportWriter();
 var login = new LoginService();
-// Separate v3 storage; configuration writes remain disabled until authorized
-// workflows and device readback are implemented.
-var configuredDataDirectory = Environment.GetEnvironmentVariable("NL_V3_DATA_DIR");
-var storePath = Path.GetFullPath(string.IsNullOrWhiteSpace(configuredDataDirectory)
-    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NL", "TorqueV4", "data")
-    : configuredDataDirectory);
 var installedLicense = new InstalledLicenseStore(storePath);
 using IAcquisitionAdapter acquisition = new LicensedAcquisitionAdapter(platform.CreateAcquisition(), installedLicense);
 var store = new ToolStore(storePath, () => throw new UnauthorizedAccessException("配置写入尚未接入。"));

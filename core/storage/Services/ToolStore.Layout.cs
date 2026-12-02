@@ -7,7 +7,7 @@ namespace Nl.Torque.Services;
 
 public sealed partial class ToolStore
 {
-    private const string StorageDirectoryName = "store-v2";
+    private const string StorageDirectoryName = "settings";
     private const string LegacyCatalogFile = "catalog.db";
     private const string ToolsFile = "tools.db";
     private const string TypesFile = "tool-types.json";
@@ -18,7 +18,7 @@ public sealed partial class ToolStore
     private bool _separatedCatalog;
     private string? _catalogOverridePath;
 
-    public static string StorageDirectory(string dataDirectory) => Path.Combine(Path.GetFullPath(dataDirectory), StorageDirectoryName);
+    public static string StorageDirectory(string dataDirectory) => PortableData.SettingsDirectory(dataDirectory);
     private string CatalogPath => _catalogOverridePath ?? Path.Combine(_activeDirectory, _separatedCatalog ? ToolsFile : LegacyCatalogFile);
     private string TypesPath => Path.Combine(_activeDirectory, TypesFile);
 
@@ -34,9 +34,13 @@ public sealed partial class ToolStore
         Initialize();
         var directory = Path.Combine(_activeDirectory, "curve-png");
         Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, $"torque-history-{BeijingClock.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.png");
-        WriteAtomic(path, png);
-        return path;
+        var temporary = Path.Combine(directory, Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            WriteAtomic(temporary, png);
+            return ReportFileWriter.Publish(temporary, directory, "测试曲线", "png");
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
     private sealed class StoredToolType

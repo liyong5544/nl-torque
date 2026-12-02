@@ -54,9 +54,9 @@ internal static class Program
         {
             try
             {
-                var profile = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "NL-Torque-V4", "WebView2");
+                var data = Environment.GetEnvironmentVariable("NL_V3_DATA_DIR")
+                    ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "data"));
+                var profile = Path.Combine(data, "runtime", "WebView2");
                 var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: profile);
                 await browser.EnsureCoreWebView2Async(environment);
                 await browser.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(

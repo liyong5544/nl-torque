@@ -48,7 +48,16 @@ public static class BusinessTableWriter
         var last = table.RangeAddress.LastAddress;
         const double excelMaxColumnWidth = 255;
         foreach (var column in table.Worksheet.Columns(first.ColumnNumber, last.ColumnNumber))
+        {
             column.AdjustToContents(first.RowNumber, last.RowNumber, 0, excelMaxColumnWidth);
+            // Some fallback fonts measure Chinese glyphs too narrowly. Keep a text-based minimum.
+            var textWidth = column.Cells(first.RowNumber, last.RowNumber).Where(cell => !cell.IsEmpty())
+                .Select(cell => cell.GetFormattedString().Split('\n').Max(line =>
+                    line.EnumerateRunes().Sum(rune => rune.Value >= 0x2E80 ? 2.2 : 1.1))
+                    * cell.Style.Font.FontSize / 11 * (cell.Style.Font.Bold ? 1.1 : 1) + 3)
+                .DefaultIfEmpty(8).Max();
+            column.Width = Math.Min(excelMaxColumnWidth, Math.Max(column.Width, textWidth));
+        }
     }
 
     private static void Center(IXLRange range)

@@ -52,7 +52,10 @@ public sealed partial class ToolStore
             Directory.CreateDirectory(_directory);
             // A whole-directory rename publishes a completely validated import. Failed
             // staging directories remain available for diagnosis; no partial store is used.
-            if (!Directory.Exists(_activeDirectory))
+            var imageSeedOnly = Directory.Exists(_activeDirectory)
+                && !Directory.EnumerateFiles(_activeDirectory).Any()
+                && Directory.EnumerateDirectories(_activeDirectory).All(path => Path.GetFileName(path) == "images");
+            if (!Directory.Exists(_activeDirectory) || imageSeedOnly)
             {
                 var destination = _activeDirectory;
                 var stage = Path.Combine(_directory, "migration-" + Guid.NewGuid().ToString("N"));
@@ -60,13 +63,27 @@ public sealed partial class ToolStore
                 _history = new HistoryShardStore(Path.Combine(stage, "history"));
                 try
                 {
+                    if (imageSeedOnly) PortableData.CopyDirectory(destination, stage);
                     CreateCatalog();
                     _history.Initialize();
                     var legacy = Path.Combine(_directory, "torque.db");
                     if (File.Exists(legacy)) CatalogMigration.Import(legacy, this, _history);
                     ValidateCatalog();
                     File.WriteAllText(Path.Combine(stage, "READY"), "schema=2\n");
-                    Directory.Move(stage, destination);
+                    string? seedBackup = null;
+                    if (imageSeedOnly)
+                    {
+                        seedBackup = Path.Combine(_directory, "migration-image-seed-" + Guid.NewGuid().ToString("N"));
+                        Directory.Move(destination, seedBackup);
+                    }
+                    try { Directory.Move(stage, destination); }
+                    catch
+                    {
+                        if (seedBackup is not null && !Directory.Exists(destination)) Directory.Move(seedBackup, destination);
+                        throw;
+                    }
+                    // The image seed is now in the published settings; this backup is generated staging only.
+                    if (seedBackup is not null) Directory.Delete(seedBackup, true);
                 }
                 finally
                 {
@@ -81,6 +98,7 @@ public sealed partial class ToolStore
                 MigrateFileLayout();
             }
             _separatedCatalog = true;
+            CopyLegacyToolImages(ReadTypes(TypesPath));
             ValidateCatalog();
             using (var connection = Open())
             using (var command = connection.CreateCommand())

@@ -16,7 +16,7 @@ public sealed class InspectionDayTableWorkflow(ToolStore store, string storePath
     {
         if (!DateTime.TryParseExact(input.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ||
             input.Search is null || input.Search.Length > 128 || input.ColumnFilters is null ||
-            input.ColumnFilters.Any(x => x.Key is < 0 or > 12 || x.Value is null || x.Value.Length > 10000 || x.Value.Any(v => v is null || v.Length > 512)))
+            input.ColumnFilters.Any(x => x.Key is < 0 or > 16 || x.Value is null || x.Value.Length > 10000 || x.Value.Any(v => v is null || v.Length > 512)))
             throw new ArgumentException("点检日期或筛选条件无效。");
         store.Initialize();
         var sensors = store.LoadSensors();
@@ -27,9 +27,9 @@ public sealed class InspectionDayTableWorkflow(ToolStore store, string storePath
         {
             var result = results.GetValueOrDefault(tool.Id);
             string Measurement(int n) => result is not null && n < result.Measurements.Length ? TorqueUnits.Format(result.Measurements[n]) : "--";
-            string[] cells = [(i + 1).ToString(CultureInfo.InvariantCulture), tool.Name, tool.SerialNumber, tool.Type, tool.ProductionLine,
-                TorqueUnits.Format(tool.Target), Measurement(0), Measurement(1), Measurement(2), result is null ? "未点检" : "合格",
-                result?.Mode ?? tool.TestMode, TorqueUnits.AssociatedSensor(result?.Sensor ?? tool.Sensor, sensors),
+            string[] cells = [(i + 1).ToString(CultureInfo.InvariantCulture), tool.ProductionLine, tool.InspectionEnabled ? "是" : "否", tool.Name, tool.SerialNumber, tool.Type,
+                TorqueUnits.Format(tool.Target), (tool.TorqueTolerancePercent is double TorqueTolerancePercent ? TorqueUnits.FormatSignificant(TorqueTolerancePercent) : "--"), Measurement(0), Measurement(1), Measurement(2), result is null ? "未点检" : "合格",
+                result?.Mode ?? tool.TestMode, (tool.AngleTargetDegrees is double AngleTargetDegrees ? TorqueUnits.FormatSignificant(AngleTargetDegrees) : "--"), (tool.AngleTolerancePercent is double AngleTolerancePercent ? TorqueUnits.FormatSignificant(AngleTolerancePercent) : "--"), TorqueUnits.AssociatedSensor(result?.Sensor ?? tool.Sensor, sensors),
                 result?.InspectedAt is DateTimeOffset time ? ReportPresentation.Time(time) : "--"];
             return new InspectionDayRow(tool.Id, cells, result is not null);
         }).Where(row => (input.Search.Trim().Length == 0 || string.Join(" ", row.Cells).Contains(input.Search.Trim(), StringComparison.OrdinalIgnoreCase)) &&
@@ -41,7 +41,7 @@ public sealed class InspectionDayTableWorkflow(ToolStore store, string storePath
     {
         var table = Query(input);
         if (table.Rows.Length > 10000) throw new ArgumentException("最多导出 10000 个点检工具，请缩小筛选范围。");
-        return BusinessTableWriter.Write(new BusinessReportTable("点检数据表", ["序号", ..InspectionExcelService.Headers],
+        return BusinessTableWriter.Write(new BusinessReportTable("点检数据表", InspectionExcelService.Headers,
             table.Rows.Select(x => x.Cells.Cast<object?>().ToArray()).ToArray(), table.Summary));
     }
 }

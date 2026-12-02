@@ -21,7 +21,7 @@ internal sealed partial class ApiRouter
         else if (context.Request.HttpMethod == "GET" && (path == "/assets/report-torque-cal.png")) { body=await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory,"web","assets","report-torque-cal.png"));context.Response.ContentType="image/png"; }
         else if (context.Request.HttpMethod == "GET" && (path is "/assets/tools/digital_wrench.png" or "/assets/tools/kata_wrench.png" or "/assets/tools/electric_wrench.png" or "/assets/tools/hydraulic_pulse_wrench.png"))
         {
-            body = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "web", "assets", "tools", Path.GetFileName(path)));
+            body = await File.ReadAllBytesAsync(ToolImages.DefaultPathFor(Path.GetFileName(path), storePath));
             context.Response.ContentType = "image/png";
         }
         else if (context.Request.HttpMethod == "GET" && (path is "/app.js" or "/dual-axis-plot-model.js" or "/styles.css"))

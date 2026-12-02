@@ -37,8 +37,8 @@ internal sealed class SampleSpool : IReadOnlyList<double>, IDisposable
         if (samplesPerSegment is < 1 or > DefaultSamplesPerSegment)
             throw new ArgumentOutOfRangeException(nameof(samplesPerSegment));
         _samplesPerSegment = samplesPerSegment;
-        parentDirectory ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "NL", "TorqueDetection", "pending-waveforms");
+        parentDirectory ??= Path.Combine(Environment.GetEnvironmentVariable("NL_V3_DATA_DIR")
+            ?? Path.Combine(AppContext.BaseDirectory,"data"), "pending-waveforms");
         DirectoryPath = Path.Combine(parentDirectory, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(DirectoryPath);
         _writer = OpenWriter(0);

@@ -12,7 +12,13 @@ public sealed class ImportRequest
 public static class ToolExcelBridge
 {
     private const int MaxBytes = 5 * 1024 * 1024;
-    private static string TemporaryPath() => Path.Combine(Path.GetTempPath(), "nl-v3-tool-" + Guid.NewGuid().ToString("N") + ".xlsx");
+    private static string TemporaryPath()
+    {
+        var data = Environment.GetEnvironmentVariable("NL_V3_DATA_DIR") ?? Path.Combine(AppContext.BaseDirectory,"data");
+        var directory = Path.Combine(data,"runtime","temp");
+        Directory.CreateDirectory(directory);
+        return Path.Combine(directory,"tool-"+Guid.NewGuid().ToString("N")+".xlsx");
+    }
     public static List<ToolImportRow> Read(string encoded, ToolStore store)
     {
         if (string.IsNullOrEmpty(encoded) || encoded.Length > 7 * 1024 * 1024) throw new ArgumentException("文件为空或超过 5 MB。");

@@ -11,12 +11,10 @@ SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 Name "NL Torque V4"
 OutFile "${OUTPUT}"
-InstallDir "$LOCALAPPDATA\Programs\NLTorqueV4"
-InstallDirRegKey HKCU "Software\NL\TorqueV4" "InstallDir"
+InstallDir "$EXEDIR\NLTorqueV4"
 RequestExecutionLevel user
 Icon "../../../web/company-logo.ico"
 !define MUI_ABORTWARNING
-!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -25,6 +23,7 @@ Icon "../../../web/company-logo.ico"
 !insertmacro MUI_LANGUAGE "English"
 
 Function .onInit
+  StrCpy $INSTDIR "$EXEDIR\NLTorqueV4"
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "This package requires 64-bit Windows."
     Abort
@@ -34,7 +33,17 @@ FunctionEnd
 Section "NL Torque V4" SEC_APP
   SetShellVarContext current
   SetOutPath "$INSTDIR"
-  File /r /x .DS_Store "${PAYLOAD}/*"
+  File /r /x .DS_Store /x data "${PAYLOAD}/*"
+  CreateDirectory "$INSTDIR\data\settings\images"
+  CreateDirectory "$INSTDIR\data\accounts"
+  CreateDirectory "$INSTDIR\data\curve"
+  CreateDirectory "$INSTDIR\data\扭矩工具"
+  CreateDirectory "$INSTDIR\data\点检"
+  SetOutPath "$INSTDIR\data\settings\images"
+  SetOverwrite off
+  File "../../../web/assets/tools/*.png"
+  SetOverwrite on
+  SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateDirectory "$SMPROGRAMS\NL Torque V4"
   CreateShortcut "$SMPROGRAMS\NL Torque V4\NL Torque V4.lnk" "$INSTDIR\NL Torque V4.exe"

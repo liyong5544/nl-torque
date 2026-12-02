@@ -2491,3 +2491,9 @@ html[data-page="home"] .machine-id{display:inline}
 @media(max-width:480px){.license-dialog .modalbody{padding:18px 14px}.license-dialog .modalfoot{justify-content:stretch}.license-dialog .modalfoot .btn{flex:1 1 40%}}
 
 .machine-id.is-trial{color:#ffd37b}
+
+[aria-label="历史记录分类"] .btn[aria-selected="true"] {
+    background: #123e70;
+    border-color: #123e70;
+    color: #fff;
+}

@@ -10,7 +10,7 @@ internal sealed record LicenseUsageState(int Version, string ProductId, string M
     DateTimeOffset LastSeenAt, bool SignedLicenseInstalled, bool TrialExpired);
 internal sealed record LicenseUsageObservation(LicenseUsageState State, DateTimeOffset EffectiveNow, bool ClockRolledBack, string? Warning);
 
-// The protected anchor is outside the normal data folder. Data-folder JSON files are mirrors.
+// Keep protected state inside the portable installation; JSON mirrors retain their validation.
 internal sealed class ProtectedLicenseState
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
@@ -27,9 +27,13 @@ internal sealed class ProtectedLicenseState
         // Keep the production anchor stable when the ordinary data directory changes.
         var scope = MachineIdentity.ProductId;
         entropy = Encoding.UTF8.GetBytes("NL-Torque-V4-License-State-v2:" + scope);
-        root = protectionDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "NL-LicenseProtection", "TorqueV4", scope);
-        root = Path.GetFullPath(root);
+        root = Path.GetFullPath(protectionDirectory ?? Path.Combine(this.dataDirectory, "runtime", "license-state"));
+        if (protectionDirectory is null && !Directory.Exists(root))
+        {
+            var previous = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "NL-LicenseProtection", "TorqueV4", scope);
+            Nl.Torque.Services.PortableData.CopyDirectory(previous, root);
+        }
     }
 
     internal LicenseUsageObservation Observe(string machineId, DateTimeOffset now, bool signedUse, DateTimeOffset? deadline, bool trial)

@@ -14,7 +14,7 @@ public sealed class LoginService
     public LoginService()
     {
         directory = Environment.GetEnvironmentVariable("NL_V3_USERS_DIR");
-        if (string.IsNullOrWhiteSpace(directory)) directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NL", "TorqueV4", "accounts");
+        if (string.IsNullOrWhiteSpace(directory)) directory = Path.Combine(AppContext.BaseDirectory, "data", "accounts");
         directory = Path.GetFullPath(directory);
         var file = Path.Combine(directory, "users.json");
         var marker = file + ".initialized";

@@ -49,6 +49,11 @@ $required = @(
 foreach ($file in $required) {
     if (-not (Test-Path (Join-Path $OutputDirectory $file))) { throw "Incomplete package: $file" }
 }
+# Portable packages also expose the complete data tree before first launch.
+foreach ($name in @('settings/images', 'accounts', 'curve', '扭矩工具', '点检')) {
+    [void][IO.Directory]::CreateDirectory((Join-Path $OutputDirectory "data/$name"))
+}
+Copy-Item "$root/web/assets/tools/*.png" (Join-Path $OutputDirectory 'data/settings/images')
 Copy-Item "$PSScriptRoot/check-native.ps1" $OutputDirectory
 # Checks the native export table and vendor dependencies, without starting hardware.
 Invoke-Checked "powershell" @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "$OutputDirectory/check-native.ps1")

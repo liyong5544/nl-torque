@@ -66,6 +66,7 @@ internal sealed class ResultHistoryReader(ToolStore store)
     {
         var tools = Tools();
         return records.Select(x => (object)new { id = x.Id, time = x.StartedAt, tool = x.ToolName, serial = x.SerialNumber,
+            inspectionEnabled = tools.GetValueOrDefault(x.ToolId)?.InspectionEnabled,
             type = tools.GetValueOrDefault(x.ToolId)?.Type, line = tools.GetValueOrDefault(x.ToolId)?.ProductionLine,
             sensor = sensor(x, tools.GetValueOrDefault(x.ToolId)), mode = x.TestMode, value = x.ResultValue,
             target = x.ReportTargetValue, lower = x.ReportLowerLimit, upper = x.ReportUpperLimit,

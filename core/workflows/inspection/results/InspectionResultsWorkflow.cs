@@ -8,12 +8,14 @@ public sealed class InspectionResultsWorkflow(ToolStore store, string storePath,
         if (offset < 0 || limit is < 1 or > 100 || (from.HasValue && before.HasValue && from >= before)) throw new ArgumentException("分页参数或日期范围无效。");
         var found = new InspectionResultStore(storePath).QueryPassed(from, before, search, type, line);
         if (selectAll && found.Count > 10000) throw new ArgumentException("筛选结果超过 10000 条，请缩小筛选范围后全选。 ");
+        store.Initialize();
+        var tools = store.LoadTools().ToDictionary(t => t.Id);
         var rows = found.Skip(selectAll ? 0 : offset).Take(selectAll ? 10000 : limit).Select(x => new { id = x.Id, time = x.InspectedAt?.ToOffset(BeijingClock.Offset).ToString("yyyy-MM-dd HH:mm:ss"), tool = x.ToolName, serial = x.SerialNumber, mode = x.Mode,
             value = string.Join(" / ", x.Measurements.Select(v => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))),
-            target = x.Target, upper = x.Upper, lower = x.Lower,
-            tolerancePercent = ToolRecord.GetTorqueTolerancePercent(x.Target, x.Lower, x.Upper),
-            angle = new { targetDegrees = x.AngleTargetDegrees, tolerancePercent = x.AngleTolerancePercent },
-            result = "合格", line = x.ProductionLine, type = x.ToolType, measurements = x.Measurements,
+            target = tools.GetValueOrDefault(x.ToolId)?.Target, upper = x.Upper, lower = x.Lower,
+            tolerancePercent = tools.GetValueOrDefault(x.ToolId)?.TorqueTolerancePercent,
+            angle = new { targetDegrees = tools.GetValueOrDefault(x.ToolId)?.AngleTargetDegrees, tolerancePercent = tools.GetValueOrDefault(x.ToolId)?.AngleTolerancePercent },
+            inspectionEnabled = true, result = "合格", line = x.ProductionLine, type = x.ToolType, measurements = x.Measurements,
             measurementAngles = x.MeasurementAngles, measurementKeys = Keys(x), sensor = x.Sensor, createdAt = x.CreatedAt?.ToString("yyyy-MM-dd HH:mm:ss") });
         return new { category = "inspection", rows, total = found.Count, lines = new InspectionResultStore(storePath).ProductionLines(), lineProgress = selectAll && from.HasValue && before == from.Value.AddDays(1) ? LineProgress(from.Value.Date) : null };
     }
@@ -50,7 +52,7 @@ public sealed class InspectionResultsWorkflow(ToolStore store, string storePath,
     public byte[] ExportDay(DateTime date)
     {
         store.Initialize();
-        return InspectionExcelService.Export(new InspectionResultStore(storePath).LoadPassedForDate(date), store.LoadSensors());
+        return InspectionExcelService.Export(new InspectionResultStore(storePath).LoadPassedForDate(date), store.LoadSensors(), store.LoadTools().ToDictionary(t => t.Id));
     }
     public InspectionDayTable DayTable(InspectionDayTableRequest input) => new InspectionDayTableWorkflow(store, storePath).Query(input);
     public byte[] ExportTable(InspectionDayTableRequest input) => new InspectionDayTableWorkflow(store, storePath).Export(input);
@@ -75,12 +77,12 @@ public sealed class InspectionResultsWorkflow(ToolStore store, string storePath,
         var rows = tools.Select((t, i) =>
         {
             var result = results.GetValueOrDefault(t.Id);
-            return new object?[] { i + 1, t.Name, t.SerialNumber, t.Type, t.ProductionLine, TorqueUnits.Display(t.Target),
+            return new object?[] { i + 1, t.ProductionLine, t.InspectionEnabled ? "是" : "否", t.Name, t.SerialNumber, t.Type, TorqueUnits.Display(t.Target), t.TorqueTolerancePercent,
                 result is null ? null : TorqueUnits.Display(result.Measurements[0]), result is null ? null : TorqueUnits.Display(result.Measurements[1]),
-                result is null ? null : TorqueUnits.Display(result.Measurements[2]), result is null ? "未点检" : "合格", result?.Mode ?? t.TestMode,
+                result is null ? null : TorqueUnits.Display(result.Measurements[2]), result is null ? "未点检" : "合格", result?.Mode ?? t.TestMode, t.AngleTargetDegrees, t.AngleTolerancePercent,
                 TorqueUnits.AssociatedSensor(result?.Sensor ?? t.Sensor, sensors), result?.InspectedAt?.ToOffset(BeijingClock.Offset).DateTime };
         }).ToArray();
-        return BusinessTableWriter.Write(new BusinessReportTable("产线点检", ["序号", ..InspectionExcelService.Headers], rows,
+        return BusinessTableWriter.Write(new BusinessReportTable("产线点检", InspectionExcelService.Headers, rows,
             $"应点检工具总数：{tools.Length}　实际点检数量：{completed}　未点检数量：{tools.Length - completed}　点检日期：{date:yyyy-MM-dd}"));
     }
 }

@@ -2,15 +2,13 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $release = $PSScriptRoot
-if ((Split-Path -Leaf $release) -eq 'release') {
-    $root = Split-Path -Parent $release
-    $data = Join-Path $root 'data-from-v3'
-    $eni = Join-Path $data 'config\win2-eni.xml'
-} else {
-    $root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'NL\TorqueV4'
-    $data = Join-Path $root 'data'
-    $eni = Join-Path $release 'configuration\default_eni.xml'
-}
+$root = $release
+$data = Join-Path $root 'data'
+$legacyRoot = if ((Split-Path -Leaf $release) -eq 'release') { Split-Path -Parent $release } else { Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'NL\TorqueV4' }
+$eni = Join-Path $data 'config\win2-eni.xml'
+if (!(Test-Path -LiteralPath $eni)) { $eni = Join-Path $legacyRoot 'data\config\win2-eni.xml' }
+if (!(Test-Path -LiteralPath $eni)) { $eni = Join-Path $legacyRoot 'data-from-v3\config\win2-eni.xml' }
+if (!(Test-Path -LiteralPath $eni)) { $eni = Join-Path $release 'configuration\default_eni.xml' }
 $exe = Join-Path $release 'Nl.Torque.Backend.exe'
 $url = 'http://127.0.0.1:18766/'
 $log = Join-Path $root 'device-launch.log'
@@ -53,10 +51,13 @@ try {
         throw 'Another torque or EtherCAT process is running. Confirm the device is idle before starting V4.'
     }
 
+    $env:NL_V4_LEGACY_ROOT = $legacyRoot
     $env:NL_V3_ROOT = $root
     $env:NL_V3_DATA_DIR = $data
-    $env:NL_V3_USERS_DIR = Join-Path $root 'accounts'
-    $env:NL_V3_UPLOADS_DIR = Join-Path $root 'uploads'
+    $env:NL_V4_LEGACY_USERS_DIR = Join-Path $legacyRoot 'accounts'
+    $env:NL_V3_USERS_DIR = Join-Path $data 'accounts'
+    $env:NL_V4_LEGACY_UPLOADS_DIR = Join-Path $legacyRoot 'uploads'
+    $env:NL_V3_UPLOADS_DIR = Join-Path $data 'settings\images'
     $env:NL_V3_ENI_PATH = $eni
 
     $stdout = Join-Path $root 'backend-stdout.log'

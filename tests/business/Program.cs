@@ -73,13 +73,13 @@ try
     var exportRows = inspectionStore.LoadPassedForDate(BeijingClock.Today);
     if (exportRows.Count != 2 || exportRows.Any(r => !r.Measurements.SequenceEqual(new[] { 45d, 55d, 50d }) || r.Mode != reloadedInspection.TestMode || r.CreatedAt != reloadedInspection.CreatedAt))
         throw new Exception("inspection export snapshots");
-    using (var stream = new MemoryStream(InspectionExcelService.Export(exportRows)))
+    using (var stream = new MemoryStream(InspectionExcelService.Export(exportRows, store.LoadSensors(), store.LoadTools().ToDictionary(t => t.Id))))
     using (var book = new XLWorkbook(stream))
     {
         var sheet = book.Worksheet(1);
-        if (sheet.LastColumnUsed()!.ColumnNumber() != 12 ||
-            Enumerable.Range(1, 12).Any(i => sheet.Cell(1, i).GetString() != InspectionExcelService.Headers[i - 1]) ||
-            sheet.Cell(2, 6).GetDouble() != 45 || sheet.Cell(2, 7).GetDouble() != 55 || sheet.Cell(2, 8).GetDouble() != 50 || sheet.Cell(2, 9).GetString() != "合格")
+        if (sheet.LastColumnUsed()!.ColumnNumber() != 17 ||
+            Enumerable.Range(1, 17).Any(i => sheet.Cell(1, i).GetString() != InspectionExcelService.Headers[i - 1]) ||
+            sheet.Cell(2, 9).GetDouble() != 45 || sheet.Cell(2, 10).GetDouble() != 55 || sheet.Cell(2, 11).GetDouble() != 50 || sheet.Cell(2, 12).GetString() != "合格")
             throw new Exception("inspection Excel columns and qualified values");
     }
     var type = store.LoadToolTypes().Single(x => x.Name == "数显扳手");
@@ -91,7 +91,7 @@ try
         !reopened.LoadTools().Any(x => x.Id == tool.Id && x.Type == "数显新名称")) throw new Exception("tool type changes after reopen");
     var workbook = Path.Combine(dir, "check-export.xlsx");
     ToolExcelService.Export(workbook, reopened.LoadTools(), reopened);
-    using (var excel = new XLWorkbook(workbook)) if (excel.Worksheet(1).Cell(1,1).GetString() != "产线") throw new Exception("tool export headers");
+    using (var excel = new XLWorkbook(workbook)) if (excel.Worksheet(1).Cell(1,1).GetString() != "序号") throw new Exception("tool export headers");
     var imported = ToolExcelService.Read(workbook, reopened, new ToolImportDefaults()).Single(x => x.SerialNumber == tool.SerialNumber);
     if (imported.Tool is not { } importedTool || imported.ExcelRow != 2 || importedTool.Target != tool.Target ||
         importedTool.ProductionLine != "A 线" || Math.Abs(importedTool.LowerLimit - tool.LowerLimit) > 1e-9 ||
