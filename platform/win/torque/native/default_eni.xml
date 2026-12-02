@@ -1,0 +1,1079 @@
+<?xml version='1.0' encoding='utf-8'?>
+<EtherCATConfig>
+  <Config>
+    <Master>
+      <NIC />
+      <RNIC />
+      <InitialMasterState>1</InitialMasterState>
+      <CycleTime>125</CycleTime>
+      <MailboxCycleTime>5000</MailboxCycleTime>
+      <AutoRecoveryTimeout>100</AutoRecoveryTimeout>
+      <ProcessImageUpdatePeriod>1000</ProcessImageUpdatePeriod>
+      <StatisticsUpdatePeriod>1000</StatisticsUpdatePeriod>
+      <MaxFrameSize>1514</MaxFrameSize>
+      <SeparateIOUpdate>0</SeparateIOUpdate>
+      <DCUserShiftTime>37000</DCUserShiftTime>
+      <Info>
+        <Name>Master1</Name>
+        <Destination>FFFFFFFFFFFF</Destination>
+        <Source>000000000000</Source>
+        <EtherType>a488</EtherType>
+      </Info>
+      <MailboxStates>
+        <StartAddr>4194304</StartAddr>
+        <Count>1</Count>
+      </MailboxStates>
+      <DC>
+        <ReferenceClock>0</ReferenceClock>
+        <Type>1</Type>
+        <MasterTimeAsRef>0</MasterTimeAsRef>
+      </DC>
+      <InitCmds>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <BeforeSlave>1</BeforeSlave>
+          <Comment>read slave count</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>7</Cmd>
+          <Adp>0</Adp>
+          <Ado>304</Ado>
+          <Data>0000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>PI</Transition>
+          <Transition>BI</Transition>
+          <Transition>SI</Transition>
+          <Transition>OI</Transition>
+          <BeforeSlave>1</BeforeSlave>
+          <Comment>clear fmmu</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>8</Cmd>
+          <Adp>0</Adp>
+          <Ado>1536</Ado>
+          <DataLength>256</DataLength>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <BeforeSlave>1</BeforeSlave>
+          <Comment>clear sm</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>8</Cmd>
+          <Adp>0</Adp>
+          <Ado>2048</Ado>
+          <DataLength>256</DataLength>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <BeforeSlave>1</BeforeSlave>
+          <Comment>clear dc system time</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>8</Cmd>
+          <Adp>0</Adp>
+          <Ado>2320</Ado>
+          <DataLength>8</DataLength>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <BeforeSlave>1</BeforeSlave>
+          <Comment>clear dc cycle cfg</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>8</Cmd>
+          <Adp>0</Adp>
+          <Ado>2433</Ado>
+          <Data>00</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <BeforeSlave>1</BeforeSlave>
+          <Comment>reset dc speed</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>8</Cmd>
+          <Adp>0</Adp>
+          <Ado>2352</Ado>
+          <Data>0010</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <BeforeSlave>1</BeforeSlave>
+          <Comment>configure dc filter</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>8</Cmd>
+          <Adp>0</Adp>
+          <Ado>2356</Ado>
+          <Data>000C</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+      </InitCmds>
+    </Master>
+    <Slave Physics="YY" HotPlug="0" Segment="0" SegmentSubIndex="0">
+      <Info>
+        <Name>Slave1 (ECAT-FT6A)</Name>
+        <PhysAddr>1002</PhysAddr>
+        <AutoIncAddr>0</AutoIncAddr>
+        <Physics>YY</Physics>
+        <VendorId>494350</VendorId>
+        <ProductCode>1179924033</ProductCode>
+        <RevisionNo>1</RevisionNo>
+        <SerialNo>0</SerialNo>
+        <ProductRevision>DM8004-0001-0000</ProductRevision>
+      </Info>
+      <ProcessData>
+        <Recv>
+          <BitStart>0</BitStart>
+          <BitLength>288</BitLength>
+        </Recv>
+      </ProcessData>
+      <Mailbox>
+        <Send>
+          <Start>4096</Start>
+          <Length>128</Length>
+        </Send>
+        <Recv>
+          <Start>4224</Start>
+          <Length>128</Length>
+          <StatusBitAddr>0</StatusBitAddr>
+        </Recv>
+        <Bootstrap>
+          <Send>
+            <Start>4096</Start>
+            <Length>128</Length>
+          </Send>
+          <Recv>
+            <Start>4224</Start>
+            <Length>128</Length>
+            <StatusBitAddr>0</StatusBitAddr>
+          </Recv>
+        </Bootstrap>
+        <Protocol>FoE</Protocol>
+        <Protocol>CoE</Protocol>
+        <FoE />
+        <CoE>
+          <InitCmds>
+            <InitCmd CompleteAccess="1" Fixed="1">
+              <Transition>PS</Transition>
+              <Comment>download sm (1c12) pdo entries</Comment>
+              <Timeout>2100</Timeout>
+              <Data>0000</Data>
+              <Ccs>1</Ccs>
+              <Index>7186</Index>
+              <SubIndex>0</SubIndex>
+            </InitCmd>
+            <InitCmd CompleteAccess="1" Fixed="1">
+              <Transition>PS</Transition>
+              <Comment>download sm (1c13) pdo entries</Comment>
+              <Timeout>2100</Timeout>
+              <Data>0600001A101A201A301A401A501A</Data>
+              <Ccs>1</Ccs>
+              <Index>7187</Index>
+              <SubIndex>0</SubIndex>
+            </InitCmd>
+          </InitCmds>
+        </CoE>
+      </Mailbox>
+      <InitCmds>
+        <InitCmd>
+          <Transition>PI</Transition>
+          <Transition>BI</Transition>
+          <Transition>SI</Transition>
+          <Transition>OI</Transition>
+          <Transition>IP</Transition>
+          <Transition>IB</Transition>
+          <Comment>set device state to INIT</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>2</Cmd>
+          <Adp>0</Adp>
+          <Ado>288</Ado>
+          <Data>1100</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>SI</Transition>
+          <Transition>OI</Transition>
+          <Comment>clear dc activation</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>2</Cmd>
+          <Adp>0</Adp>
+          <Ado>2432</Ado>
+          <Data>0000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>IB</Transition>
+          <Comment>check device state for INIT</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>1</Cmd>
+          <Adp>0</Adp>
+          <Ado>304</Ado>
+          <Data>0000</Data>
+          <Retries>3</Retries>
+          <Validate>
+            <Data>0100</Data>
+            <DataMask>0F00</DataMask>
+            <Timeout>2000</Timeout>
+          </Validate>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Comment>assign EEPROM to ECAT</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>2</Cmd>
+          <Adp>0</Adp>
+          <Ado>1280</Ado>
+          <Data>00</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Comment>check vendor id request</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>2</Cmd>
+          <Adp>0</Adp>
+          <Ado>1282</Ado>
+          <Data>000108000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Comment>check vendor id</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>1</Cmd>
+          <Adp>0</Adp>
+          <Ado>1288</Ado>
+          <Data>00000000</Data>
+          <Retries>3</Retries>
+          <Validate>
+            <Data>0E8B0700</Data>
+            <Timeout>100</Timeout>
+          </Validate>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Comment>check product code request</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>2</Cmd>
+          <Adp>0</Adp>
+          <Ado>1282</Ado>
+          <Data>00010A000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Comment>check product code</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>1</Cmd>
+          <Adp>0</Adp>
+          <Ado>1288</Ado>
+          <Data>00000000</Data>
+          <Retries>3</Retries>
+          <Validate>
+            <Data>41365446</Data>
+            <Timeout>100</Timeout>
+          </Validate>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>IB</Transition>
+          <Comment>set physical address</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>2</Cmd>
+          <Adp>0</Adp>
+          <Ado>16</Ado>
+          <Data>EA03</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>SP</Transition>
+          <Transition>OP</Transition>
+          <Comment>set device state to PREOP</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>288</Ado>
+          <Data>1200</Data>
+          <Retries>40000</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>PS</Transition>
+          <Comment>set dc cycle time</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2464</Ado>
+          <Data>48E8010000000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>PS</Transition>
+          <Comment>set dc start time</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2448</Ado>
+          <Data>0000000000000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>PS</Transition>
+          <Comment>set dc activation</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2432</Ado>
+          <Data>0003</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>PS</Transition>
+          <Comment>set dc latch1 cfg</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2473</Ado>
+          <Data>00</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>IB</Transition>
+          <Transition>PI</Transition>
+          <Transition>SI</Transition>
+          <Transition>OI</Transition>
+          <BeforeSlave>0</BeforeSlave>
+          <Comment>clear sm 0 (mailbox out)</Comment>
+          <Requires>frame</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2048</Ado>
+          <Data>0000000000000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Comment>set sm 0 (mailbox out)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2048</Ado>
+          <Data>0010800026000100</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>IB</Transition>
+          <Transition>PI</Transition>
+          <Transition>SI</Transition>
+          <Transition>OI</Transition>
+          <BeforeSlave>0</BeforeSlave>
+          <Comment>clear sm 1 (mailbox in)</Comment>
+          <Requires>frame</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2056</Ado>
+          <Data>0000000000000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Comment>set sm 1 (mailbox in)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2056</Ado>
+          <Data>8010800022000100</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IB</Transition>
+          <Comment>boot sm 0 (mailbox out)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2048</Ado>
+          <Data>0010800026000100</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IB</Transition>
+          <Comment>boot sm 1 (mailbox in)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2056</Ado>
+          <Data>8010800022000100</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>SP</Transition>
+          <Transition>SI</Transition>
+          <Transition>OP</Transition>
+          <Transition>OI</Transition>
+          <Comment>clear sm 2 (output)</Comment>
+          <Requires>frame</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2064</Ado>
+          <Data>0000000000000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>PS</Transition>
+          <Comment>set sm 2 (output)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2064</Ado>
+          <Data>0011000064000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>SP</Transition>
+          <Transition>SI</Transition>
+          <Transition>OP</Transition>
+          <Transition>OI</Transition>
+          <Comment>clear sm 3 (input)</Comment>
+          <Requires>frame</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2072</Ado>
+          <Data>0000000000000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>PS</Transition>
+          <Comment>set sm 3 (input)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>2072</Ado>
+          <Data>0014240020000100</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>SI</Transition>
+          <Transition>OI</Transition>
+          <Transition>SP</Transition>
+          <Transition>OP</Transition>
+          <Comment>clear fmmu 0 (output)</Comment>
+          <Requires>frame</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>1536</Ado>
+          <Data>00000000000000000000000000000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>SI</Transition>
+          <Transition>OI</Transition>
+          <Transition>SP</Transition>
+          <Transition>OP</Transition>
+          <Comment>clear fmmu 1 (input)</Comment>
+          <Requires>frame</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>1552</Ado>
+          <Data>00000000000000000000000000000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>PS</Transition>
+          <Comment>set fmmu 1 (input)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>1552</Ado>
+          <Data>00100100240000070014000101000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>SI</Transition>
+          <Transition>OI</Transition>
+          <Transition>PI</Transition>
+          <Transition>BI</Transition>
+          <Comment>clear fmmu 2 (mailbox state)</Comment>
+          <Requires>frame</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>1568</Ado>
+          <Data>00000000000000000000000000000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>IB</Transition>
+          <Comment>set fmmu 2 (mailbox state)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>1568</Ado>
+          <Data>00004000010000000D08000101000000</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>SP</Transition>
+          <Transition>OP</Transition>
+          <Comment>check device state for PREOP</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>4</Cmd>
+          <Adp>1002</Adp>
+          <Ado>304</Ado>
+          <Data>0000</Data>
+          <Retries>3</Retries>
+          <Validate>
+            <Data>0200</Data>
+            <DataMask>0F00</DataMask>
+            <Timeout>5000</Timeout>
+          </Validate>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>IB</Transition>
+          <Comment>assign EEPROM to PDI</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>1280</Ado>
+          <Data>01</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>II</Transition>
+          <Comment>assign EEPROM back to ECAT</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>2</Cmd>
+          <Adp>0</Adp>
+          <Ado>1280</Ado>
+          <Data>00</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Comment>set device state to PREOP</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>288</Ado>
+          <Data>0200</Data>
+          <Retries>16000</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Comment>check device state for PREOP</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>4</Cmd>
+          <Adp>1002</Adp>
+          <Ado>304</Ado>
+          <Data>0000</Data>
+          <Retries>3</Retries>
+          <Validate>
+            <Data>0200</Data>
+            <DataMask>1F00</DataMask>
+            <Timeout>2000</Timeout>
+          </Validate>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IP</Transition>
+          <Transition>BI</Transition>
+          <Comment>assign EEPROM back to ECAT</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>2</Cmd>
+          <Adp>0</Adp>
+          <Ado>1280</Ado>
+          <Data>00</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IB</Transition>
+          <Comment>set device state to BOOT</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>288</Ado>
+          <Data>0300</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>IB</Transition>
+          <Comment>check device state for BOOT</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>4</Cmd>
+          <Adp>1002</Adp>
+          <Ado>304</Ado>
+          <Data>0000</Data>
+          <Retries>3</Retries>
+          <Validate>
+            <Data>0300</Data>
+            <DataMask>0F00</DataMask>
+            <Timeout>2000</Timeout>
+          </Validate>
+        </InitCmd>
+        <InitCmd>
+          <Transition>SO</Transition>
+          <Comment>set device state to OP</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>288</Ado>
+          <Data>0800</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>SO</Transition>
+          <Comment>check device state for OP</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>4</Cmd>
+          <Adp>1002</Adp>
+          <Ado>304</Ado>
+          <Data>0000</Data>
+          <Retries>3</Retries>
+          <Validate>
+            <Data>0800</Data>
+            <DataMask>0F00</DataMask>
+            <Timeout>9000</Timeout>
+          </Validate>
+        </InitCmd>
+        <InitCmd>
+          <Transition>PS</Transition>
+          <Transition>OS</Transition>
+          <Comment>set device state to SAFEOP</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>5</Cmd>
+          <Adp>1002</Adp>
+          <Ado>288</Ado>
+          <Data>0400</Data>
+          <Retries>3</Retries>
+        </InitCmd>
+        <InitCmd>
+          <Transition>OS</Transition>
+          <Comment>check device state for SAFEOP (OS)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>4</Cmd>
+          <Adp>1002</Adp>
+          <Ado>304</Ado>
+          <Data>0000</Data>
+          <Retries>3</Retries>
+          <Validate>
+            <Data>0400</Data>
+            <DataMask>1F00</DataMask>
+            <Timeout>200</Timeout>
+          </Validate>
+        </InitCmd>
+        <InitCmd>
+          <Transition>PS</Transition>
+          <Comment>check device state for SAFEOP (PS)</Comment>
+          <Requires>cycle</Requires>
+          <Cmd>4</Cmd>
+          <Adp>1002</Adp>
+          <Ado>304</Ado>
+          <Data>0000</Data>
+          <Retries>3</Retries>
+          <Validate>
+            <Data>0400</Data>
+            <DataMask>1F00</DataMask>
+            <Timeout>9000</Timeout>
+          </Validate>
+        </InitCmd>
+      </InitCmds>
+      <DC>
+        <ReferenceClock>1</ReferenceClock>
+        <CycleTime0>125000</CycleTime0>
+        <CycleTime1>0</CycleTime1>
+        <ShiftTime>0</ShiftTime>
+      </DC>
+    </Slave>
+    <Cyclic>
+      <Frame CycleTimeFactor="0" CycleTimeShiftFactor="0">
+        <Cmd>
+          <State>SAFEOP</State>
+          <State>OP</State>
+          <Comment>LRD cyclic cmd</Comment>
+          <Cmd>10</Cmd>
+          <Addr>69632</Addr>
+          <MaxErrors>5</MaxErrors>
+          <InputDefaultData>000000000000000000000000000000000000000000000000000000000000000000000000</InputDefaultData>
+          <InputDefaultDataMask>000000000000000000000000000000000000000000000000000000000000000000000000</InputDefaultDataMask>
+          <InputOffs>0</InputOffs>
+          <DataLength>36</DataLength>
+          <Cnt>1</Cnt>
+          <OwnerPhysAddr>1002</OwnerPhysAddr>
+        </Cmd>
+        <Cmd>
+          <State>SAFEOP</State>
+          <State>PREOP</State>
+          <State>OP</State>
+          <Comment>Read mailbox state (polling) cyclic command</Comment>
+          <Cmd>10</Cmd>
+          <Addr>4194304</Addr>
+          <InputOffs>36</InputOffs>
+          <DataLength>1</DataLength>
+          <Cnt>1</Cnt>
+          <OwnerPhysAddr>1002</OwnerPhysAddr>
+        </Cmd>
+        <Cmd>
+          <State>PREOP</State>
+          <State>SAFEOP</State>
+          <State>OP</State>
+          <Comment>Read System Time from reference clock device (1) and write it to all slaves (register 0x0910).</Comment>
+          <Cmd>13</Cmd>
+          <Adp>0</Adp>
+          <Ado>2320</Ado>
+          <MaxErrors>5</MaxErrors>
+          <OutputOffs>0</OutputOffs>
+          <DataLength>8</DataLength>
+        </Cmd>
+      </Frame>
+    </Cyclic>
+    <ProcessImage>
+      <Inputs>
+        <ByteSize>37</ByteSize>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.0.Ready</Name>
+          <DataType>BOOL</DataType>
+          <BitSize>1</BitSize>
+          <BitOffs>0</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>1</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.0.Alignment_2</Name>
+          <DataType>BITARR</DataType>
+          <BitSize>7</BitSize>
+          <BitOffs>1</BitOffs>
+          <VendorSpecific>
+            <MinValue>00</MinValue>
+            <MaxValue>7F</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.0.Input cycle counter</Name>
+          <DataType>USINT</DataType>
+          <BitSize>8</BitSize>
+          <BitOffs>8</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>FF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.0.Force 0/Force X</Name>
+          <DataType>REAL</DataType>
+          <BitSize>32</BitSize>
+          <BitOffs>16</BitOffs>
+          <VendorSpecific>
+            <MinValue>FF7FFFFF</MinValue>
+            <MaxValue>7F7FFFFF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.1.Ready</Name>
+          <DataType>BOOL</DataType>
+          <BitSize>1</BitSize>
+          <BitOffs>48</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>1</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.1.Alignment_2</Name>
+          <DataType>BITARR</DataType>
+          <BitSize>7</BitSize>
+          <BitOffs>49</BitOffs>
+          <VendorSpecific>
+            <MinValue>00</MinValue>
+            <MaxValue>7F</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.1.Input cycle counter</Name>
+          <DataType>USINT</DataType>
+          <BitSize>8</BitSize>
+          <BitOffs>56</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>FF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.1.Force 1/Force Y</Name>
+          <DataType>REAL</DataType>
+          <BitSize>32</BitSize>
+          <BitOffs>64</BitOffs>
+          <VendorSpecific>
+            <MinValue>FF7FFFFF</MinValue>
+            <MaxValue>7F7FFFFF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.2.Ready</Name>
+          <DataType>BOOL</DataType>
+          <BitSize>1</BitSize>
+          <BitOffs>96</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>1</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.2.Alignment_2</Name>
+          <DataType>BITARR</DataType>
+          <BitSize>7</BitSize>
+          <BitOffs>97</BitOffs>
+          <VendorSpecific>
+            <MinValue>00</MinValue>
+            <MaxValue>7F</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.2.Input cycle counter</Name>
+          <DataType>USINT</DataType>
+          <BitSize>8</BitSize>
+          <BitOffs>104</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>FF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.2.Force 2/Force Z</Name>
+          <DataType>REAL</DataType>
+          <BitSize>32</BitSize>
+          <BitOffs>112</BitOffs>
+          <VendorSpecific>
+            <MinValue>FF7FFFFF</MinValue>
+            <MaxValue>7F7FFFFF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.3.Ready</Name>
+          <DataType>BOOL</DataType>
+          <BitSize>1</BitSize>
+          <BitOffs>144</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>1</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.3.Alignment_2</Name>
+          <DataType>BITARR</DataType>
+          <BitSize>7</BitSize>
+          <BitOffs>145</BitOffs>
+          <VendorSpecific>
+            <MinValue>00</MinValue>
+            <MaxValue>7F</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.3.Input cycle counter</Name>
+          <DataType>USINT</DataType>
+          <BitSize>8</BitSize>
+          <BitOffs>152</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>FF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.3.Force 3/Torque X</Name>
+          <DataType>REAL</DataType>
+          <BitSize>32</BitSize>
+          <BitOffs>160</BitOffs>
+          <VendorSpecific>
+            <MinValue>FF7FFFFF</MinValue>
+            <MaxValue>7F7FFFFF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.4.Ready</Name>
+          <DataType>BOOL</DataType>
+          <BitSize>1</BitSize>
+          <BitOffs>192</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>1</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.4.Alignment_2</Name>
+          <DataType>BITARR</DataType>
+          <BitSize>7</BitSize>
+          <BitOffs>193</BitOffs>
+          <VendorSpecific>
+            <MinValue>00</MinValue>
+            <MaxValue>7F</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.4.Input cycle counter</Name>
+          <DataType>USINT</DataType>
+          <BitSize>8</BitSize>
+          <BitOffs>200</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>FF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.4.Force 4/Torque Y</Name>
+          <DataType>REAL</DataType>
+          <BitSize>32</BitSize>
+          <BitOffs>208</BitOffs>
+          <VendorSpecific>
+            <MinValue>FF7FFFFF</MinValue>
+            <MaxValue>7F7FFFFF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.5.Ready</Name>
+          <DataType>BOOL</DataType>
+          <BitSize>1</BitSize>
+          <BitOffs>240</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>1</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.5.Alignment_2</Name>
+          <DataType>BITARR</DataType>
+          <BitSize>7</BitSize>
+          <BitOffs>241</BitOffs>
+          <VendorSpecific>
+            <MinValue>00</MinValue>
+            <MaxValue>7F</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.5.Input cycle counter</Name>
+          <DataType>USINT</DataType>
+          <BitSize>8</BitSize>
+          <BitOffs>248</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>FF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>Slave1 (ECAT-FT6A).Sensor Force Data Ch.5.Force 5/Torque Z</Name>
+          <DataType>REAL</DataType>
+          <BitSize>32</BitSize>
+          <BitOffs>256</BitOffs>
+          <VendorSpecific>
+            <MinValue>FF7FFFFF</MinValue>
+            <MaxValue>7F7FFFFF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+        <Variable>
+          <Name>Mailbox State</Name>
+          <DataType>BITARR</DataType>
+          <BitSize>1</BitSize>
+          <BitOffs>288</BitOffs>
+          <VendorSpecific>
+            <MinValue>00</MinValue>
+            <MaxValue>01</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+      </Inputs>
+      <Outputs>
+        <ByteSize>8</ByteSize>
+        <Variable slave_name="Slave1 (ECAT-FT6A)">
+          <Name>DC Time</Name>
+          <DataType>ULINT</DataType>
+          <BitSize>64</BitSize>
+          <BitOffs>0</BitOffs>
+          <VendorSpecific>
+            <MinValue>0</MinValue>
+            <MaxValue>FFFFFFFFFFFFFFFF</MaxValue>
+            <ByteOrder>0</ByteOrder>
+          </VendorSpecific>
+        </Variable>
+      </Outputs>
+    </ProcessImage>
+  </Config>
+</EtherCATConfig>
+<!-- @@##ENI_INFO##@@
+{
+    "eni_version": "2.0.0",
+    "version": "2.2.0-beta.11",
+    "master": {
+        "base": {
+            "init_master_state": "INIT",
+            "cycle_time": 125,
+            "mailbox_cycle_time": 5000,
+            "auto_recovery_timeout": 100,
+            "process_image_display_period": 1000,
+            "statistics_display_period": 1000
+        },
+        "process_image": {
+            "output_variables": {
+                "size": 8,
+                "length": 8
+            },
+            "input_variables": {
+                "size": 37,
+                "length": 37
+            }
+        },
+        "cyclic": {
+            "type": "LRW",
+            "generate_separate_cyclic_commands": false,
+            "separate_io_update": false,
+            "update_slave_state": false
+        },
+        "slave_logic_addr_mapping": {
+            "input": false,
+            "output": false
+        },
+        "other_pdo_info": {
+            "input_logic_addr": 288,
+            "output_logic_addr": 0,
+            "input_bit_size": 8,
+            "output_bit_size": 64
+        },
+        "slave_infos": [
+            {
+                "phys_addr": 1002,
+                "input_logic_addr": 0,
+                "output_logic_addr": 0,
+                "slave_state_logic_addr": 0
+            }
+        ]
+    }
+} -->

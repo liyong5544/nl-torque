@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <!-- Folders separate responsibilities; keep one core assembly during this structural migration. -->
+  <ItemGroup>
+    <Compile Include="devices/**/*.cs;workflows/**/*.cs;catalog/**/*.cs;storage/**/*.cs;reporting/**/*.cs;accounts/**/*.cs;common/**/*.cs;licensing/**/*.cs" Exclude="**/bin/**;**/obj/**;**/tests/**" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <EmbeddedResource Include="licensing/trusted-public-keys.json" LogicalName="Nl.Torque.Licensing.trusted-public-keys.json" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageReference Include="ClosedXML" Version="0.104.2" />
+  </ItemGroup>
+</Project>

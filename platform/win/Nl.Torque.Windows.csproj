@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NlAcquisitionDllPath Condition="'$(NlAcquisitionDllPath)' == ''">$(MSBuildThisFileDirectory)../../build/native/native-win/Release/nl_acquisition.dll</NlAcquisitionDllPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../core/Nl.Torque.Core.csproj" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
+    <Compile Include="WindowsPlatformServices.cs;torque/*.cs;licensing/*.cs;scanner/*.cs;alarm/*.cs;reports/WindowsReportPdfWriter.cs" />
+    <Content Include="torque/native/default_eni.xml" Link="configuration/default_eni.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="torque/sdk/zlg/shared/System64/pci_zecm.dll" Link="platforms/windows/native/pci_zecm.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Condition="Exists('$(NlAcquisitionDllPath)')" Include="$(NlAcquisitionDllPath)" Link="platforms/windows/native/nl_acquisition.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ValidateNativeAcquisition" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(NlAcquisitionDllPath)')" Text="缺少 Windows 原生采集库 $(NlAcquisitionDllPath)。请先运行 platform/win/tools/package.ps1 构建完整运行包，或先按原生构建说明生成 DLL。" />
+  </Target>
+</Project>

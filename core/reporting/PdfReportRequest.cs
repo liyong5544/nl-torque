@@ -1,0 +1,1 @@
+public sealed class PdfReportRequest { public string Category { get; set; } = ""; public string Html { get; set; } = ""; public long[] Ids { get; set; } = []; public string Unit { get; set; } = "N·m"; public bool TemplateOnly { get; set; } }

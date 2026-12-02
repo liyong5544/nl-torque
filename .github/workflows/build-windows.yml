@@ -1,0 +1,76 @@
+name: Build Windows package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - '.github/workflows/build-windows.yml'
+      - 'host/**'
+      - 'api/**'
+      - 'core/**'
+      - 'web/**'
+      - 'platform/win/**'
+      - 'global.json'
+      - 'Directory.Build.*'
+      - 'NuGet.Config'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: 'true'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Check build inputs
+        run: |
+          if (-not [Environment]::Is64BitProcess) { throw 'Windows x64 build process required.' }
+          Get-Command cmake -ErrorAction Stop | Out-Null
+          $required = @(
+            'host/Nl.Torque.Backend.csproj',
+            'platform/win/reports/Nl.Torque.WindowsReports.csproj',
+            'platform/win/tools/package.ps1',
+            'platform/win/tools/launch-v4-device.ps1',
+            'platform/win/torque/native/default_eni.xml',
+            'platform/win/torque/sdk/zlg/include/pci_zecm.h',
+            'platform/win/torque/sdk/zlg/include/pci_errno.h',
+            'platform/win/torque/sdk/zlg/shared/System64/pci_zecm.lib',
+            'platform/win/torque/sdk/zlg/shared/System64/pci_zecm.dll'
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing build input: $file" }
+          }
+
+      - name: Build and validate complete Windows package
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP 'nl-torque-v4-win-x64'
+          & ./platform/win/tools/package.ps1 -OutputDirectory $package
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: nl-torque-v4-win-x64-${{ github.run_number }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nl-torque-v4-win-x64/
+          if-no-files-found: error
+          retention-days: 14

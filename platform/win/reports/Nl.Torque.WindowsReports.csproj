@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><Compile Remove="WindowsReportPdfWriter.cs" /><ProjectReference Include="../../../core/Nl.Torque.Core.csproj" /></ItemGroup>
+  <ItemGroup><Resource Include="../../../web/company-logo.ico" Link="Assets/company-logo.ico" /><Resource Include="../../../web/assets/report-torque-cal.png" Link="Assets/report-torque-cal.png" /></ItemGroup>
+</Project>

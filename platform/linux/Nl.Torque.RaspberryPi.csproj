@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../core/Nl.Torque.Core.csproj" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
+    <Compile Include="RaspberryPiPlatformServices.cs;alarm/*.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,41 @@
+<Project>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TorqueRoot>$(MSBuildThisFileDirectory)../</TorqueRoot>
+    <!-- Target RID takes precedence over the build machine when cross-publishing. -->
+    <TorquePlatform Condition="'$(TorquePlatform)' == '' and $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-'))">Windows</TorquePlatform>
+    <TorquePlatform Condition="'$(TorquePlatform)' == '' and $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))">Linux</TorquePlatform>
+    <TorquePlatform Condition="'$(TorquePlatform)' == '' and $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('osx-'))">MacOS</TorquePlatform>
+    <TorquePlatform Condition="'$(TorquePlatform)' == '' and '$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">Windows</TorquePlatform>
+    <TorquePlatform Condition="'$(TorquePlatform)' == '' and '$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">Linux</TorquePlatform>
+    <TorquePlatform Condition="'$(TorquePlatform)' == '' and '$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">MacOS</TorquePlatform>
+    <TorquePlatformDirectory Condition="'$(TorquePlatform)' == 'Windows'">win</TorquePlatformDirectory>
+    <TorquePlatformDirectory Condition="'$(TorquePlatform)' == 'Linux'">linux</TorquePlatformDirectory>
+    <TorquePlatformDirectory Condition="'$(TorquePlatform)' == 'MacOS'">mac</TorquePlatformDirectory>
+    <PlatformTarget Condition="'$(TorquePlatform)' == 'Windows'">x64</PlatformTarget>
+    <ApplicationIcon Condition="'$(TorquePlatform)' == 'Windows'">$(TorqueRoot)web/company-logo.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Condition="'$(TorquePlatform)' != 'Windows'" Include="$(MSBuildThisFileDirectory)UiOnlyPlatformServices.cs" Link="UiOnlyPlatformServices.cs" />
+    <Compile Condition="'$(TorquePlatform)' != 'Windows'" Include="$(MSBuildThisFileDirectory)BrowserLauncher.cs" Link="BrowserLauncher.cs" />
+    <Compile Condition="'$(TorquePlatform)' == 'Windows'" Include="$(TorqueRoot)platform/win/Program.cs" Link="Program.cs" />
+    <Compile Condition="'$(TorquePlatform)' != 'Windows'" Include="$(MSBuildThisFileDirectory)Program.cs" Link="Program.cs" />
+    <Compile Condition="'$(TorquePlatformDirectory)' != ''" Include="$(TorqueRoot)platform/$(TorquePlatformDirectory)/PlatformServicesFactory.cs" Link="PlatformServicesFactory.cs" />
+    <ProjectReference Include="$(TorqueRoot)api/Nl.Torque.Api.csproj" />
+    <ProjectReference Condition="'$(TorquePlatform)' == 'Windows'" Include="$(TorqueRoot)platform/win/Nl.Torque.Windows.csproj" />
+    <ProjectReference Condition="'$(TorquePlatform)' == 'Linux'" Include="$(TorqueRoot)platform/linux/Nl.Torque.RaspberryPi.csproj" />
+    <Content Include="$(TorqueRoot)web/*.js" Link="web/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(TorqueRoot)web/*.css" Link="web/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(TorqueRoot)web/index.html" Link="web/index.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(TorqueRoot)web/assets/tools/*.png" Link="web/assets/tools/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(TorqueRoot)web/assets/report-torque-cal.png" Link="web/assets/report-torque-cal.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(TorqueRoot)web/company-logo.ico" Link="web/company-logo.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ValidateTorquePlatform" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(TorquePlatform)' != 'Windows' and '$(TorquePlatform)' != 'Linux' and '$(TorquePlatform)' != 'MacOS'" Text="无法选择平台。请使用 Windows、Linux 或 MacOS 的目标 RID，或指定 TorquePlatform。" />
+    <Error Condition="'$(TorquePlatform)' == 'Windows' and '$(RuntimeIdentifier)' != '' and '$(RuntimeIdentifier)' != 'win-x64'" Text="当前 Windows 采集 SDK 仅支持 win-x64。" />
+    <Error Condition="'$(RuntimeIdentifier)' != '' and (('$(TorquePlatform)' == 'Linux' and !$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))) or ('$(TorquePlatform)' == 'MacOS' and !$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('osx-'))))" Text="TorquePlatform 与目标 RID 不一致。" />
+  </Target>
+</Project>

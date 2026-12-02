@@ -1,0 +1,54 @@
+using System.Text.RegularExpressions;
+using Nl.Torque.Services;
+
+public static class ToolImages
+{
+    private static readonly Regex SafeName = new(@"^[0-9a-f]{32}\.(png|jpg)$", RegexOptions.CultureInvariant);
+    private static string? LegacyWebRoot()
+    {
+        var configured = Environment.GetEnvironmentVariable("NL_V3_WEB_ROOT");
+        if (!string.IsNullOrWhiteSpace(configured)) return Path.GetFullPath(configured);
+        foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        {
+            for (var dir = new DirectoryInfo(Path.GetFullPath(start)); dir is not null; dir = dir.Parent)
+            {
+                foreach (var root in new[] { Path.Combine(dir.FullName, "web"), Path.Combine(dir.FullName, "nl_project_v4", "web") })
+                    if (File.Exists(Path.Combine(root, "index.html"))) return root;
+            }
+        }
+        return null;
+    }
+    private static string DirectoryPath(string dataDirectory) =>
+        Path.Combine(ToolStore.StorageDirectory(dataDirectory), "tool-images");
+
+    internal static string? LegacyPathFor(string? name)
+    {
+        if (name is null || !SafeName.IsMatch(name)) return null;
+        var configured = Environment.GetEnvironmentVariable("NL_V3_UPLOADS_DIR");
+        if (!string.IsNullOrWhiteSpace(configured)) return Path.Combine(Path.GetFullPath(configured), name);
+        return LegacyWebRoot() is { } root ? Path.Combine(root, "assets", "tool-uploads", name) : null;
+    }
+
+    public static string Save(string encoded, string dataDirectory)
+    {
+        if (string.IsNullOrEmpty(encoded) || encoded.Length > 7 * 1024 * 1024) throw new ArgumentException("图片为空或超过 5 MB。 ");
+        byte[] data;
+        try { data = Convert.FromBase64String(encoded); }
+        catch (FormatException) { throw new ArgumentException("图片编码无效。 "); }
+        if (data.Length == 0 || data.Length > 5 * 1024 * 1024) throw new ArgumentException("图片为空或超过 5 MB。 ");
+        bool png = data.Length >= 8 && data.AsSpan(0, 8).SequenceEqual(new byte[] { 137,80,78,71,13,10,26,10 });
+        bool jpg = data.Length >= 3 && data[0] == 0xff && data[1] == 0xd8 && data[2] == 0xff;
+        if (!png && !jpg) throw new ArgumentException("仅支持 PNG、JPG 图片。 ");
+        var name = Guid.NewGuid().ToString("N") + (png ? ".png" : ".jpg");
+        var directory = DirectoryPath(dataDirectory);
+        Directory.CreateDirectory(directory);
+        using var file = new FileStream(Path.Combine(directory, name), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        file.Write(data); file.Flush(true);
+        return name;
+    }
+    public static string? PathFor(string? name, string dataDirectory)
+    {
+        if (name is null || !SafeName.IsMatch(name)) return null;
+        return Path.Combine(DirectoryPath(dataDirectory), name);
+    }
+}

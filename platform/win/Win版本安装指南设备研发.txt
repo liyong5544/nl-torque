@@ -1,0 +1,4 @@
+必备条件：
+	在电脑中安装pcie驱动：pcie_driver.zip
+运行：
+	如果没有exe，那么双击：run_win.bat

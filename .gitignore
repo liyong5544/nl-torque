@@ -1,0 +1,41 @@
+# Local SDK, package caches and IDE state
+/.dotnet-sdk/
+/.dotnet-state/
+/.nuget/
+.vs/
+*.user
+*.suo
+.DS_Store
+
+# Generated build and deployment outputs
+/build/
+**/bin/
+**/obj/
+/platform/win/build/
+/platform/win/offline/
+/platform/win/dist/
+/dist/
+*.log
+
+# Runtime records, local configuration and uploaded tool pictures
+/data/
+/config/calibration.yaml
+/config/calibration.yaml.*
+/web/assets/tool-uploads/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+.env
+.env.*
+!.env.example
+
+# The vendor SDK under platform/win/torque/sdk/zlg is deliberately kept:
+# pci_zecm.dll and pci_zecm.lib are required to build the real acquisition DLL.
+!/platform/win/torque/sdk/zlg/shared/System64/pci_zecm.dll
+!/platform/win/torque/sdk/zlg/shared/System64/pci_zecm.lib
+
+# Developer signing key and issuance records
+/license-authority/private/
